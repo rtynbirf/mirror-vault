@@ -1,4 +1,24 @@
+<!--ФОРЖ:МУЗА:НАЧАЛО-->
+<div align="center">
+  <img src="https://cdn.jsdelivr.net/gh/rtynbirf/mirror-vault@main/repo-muse.svg" width="100%" alt="Муза mirror-vault: мастерская МУЗЕЙ · MUSEUM, кузня ПОЛИМАТ, раунд 12 · REVE=РЕВО" />
+  <br/>
+  <img src="https://cdn.jsdelivr.net/gh/rtynbirf/mirror-vault@main/forge-divider.svg" width="62%" alt="делитель мастерской МУЗЕЙ · MUSEUM" />
+</div>
+<!--ФОРЖ:МУЗА:КОНЕЦ-->
+
+<!--ФОРЖ:ПАСПОРТ:НАЧАЛО-->
+<div align="center">
+  <img src="revo-page.svg" width="100%" alt="РЕВО-паспорт страницы mirror-vault в каноне ORNAMENTAL MYTHO-REALISM: орнаментальная решётка, медальон-миф, строение файлов, лексикон — по фактическому контенту" />
+</div>
+
+| ФАЙЛОВ | ПАПОК | КОММИТОВ | ОБНОВЛЕНО | РЕЛИЗОВ |
+|---:|---:|---:|---|---:|
+| 15 | 3 | 13 | 2026-12-02 | 1 |
+<!--ФОРЖ:ПАСПОРТ:КОНЕЦ-->
+
 # mirror-vault — зеркало-хранилище аккаунта rtynbirf
+
+<p align="center"><img src="https://cdn.jsdelivr.net/gh/rtynbirf/mirror-vault@main/.github/social-preview.png" alt="mirror-vault" width="100%"></p>
 
 Release **mirror-2026-12-01** = полный срез аккаунта от 2026-12-01 (88 тел, мета 458i/286pr/115rel).
 
@@ -14,3 +34,5 @@ Release **mirror-2026-12-01** = полный срез аккаунта от 2026
 - rtynbirf-mirror-part-R4-singulyar-meta — мета singulyar
 
 Восстановление тела: git clone rtynbirf-mirror/repos/<имя>.git
+
+<!--ФОРЖ:ПОДВАЛ-->
