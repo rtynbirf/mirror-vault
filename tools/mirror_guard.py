@@ -2,7 +2,7 @@
 """mirror_guard.py — страж зеркала mirror-vault (К-22/Э7, mirror-vault#1).
 
 Лёгкий режим (по умолчанию): живая сверка Release-активов с SHA256SUMS-MIRROR.txt
-  и MANIFEST-MIRROR-PARTS (имена, размеры, комплектность) — без скачивания частей.
+  и MANIFEST-MIRROR-PARTS (имена, размеры, sha256) — без скачивания частей.
 --download: скачать все части релиза в текущую папку (для полной сборки по
   СОБРАТЬ-ЗЕРКАЛО.sh: sha256sum -c → unzip → fsck → контрольный клон).
 Честность: только живые данные API/байтов; расхождение = exit 1 (П5).
@@ -45,32 +45,40 @@ def light():
         h, name = line.split(None, 1)
         sums[name.strip()] = h
     manifest = json.load(open("MANIFEST-MIRROR-PARTS-2026-12-01.json", encoding="utf-8"))
+    parts = manifest.get("parts") or []
     problems = []
+    # 1) каждая часть SHA256SUMS жива в релизе
     for name in sums:
         if name not in a:
-            problems.append(f"актив {name} заявлен в SHA256SUMS, но отсутствует в релизе")
-        else:
-            # размер из манифеста частей, если он там есть
-            pass
+            problems.append(f"актив {name} заявлен в SHA256SUMS, но отсутствует в релизе {TAG}")
+    # 2) каждый не-служебный актив релиза есть в SHA256SUMS
+    service = {"SHA256SUMS-MIRROR.txt", "MANIFEST-MIRROR-PARTS-2026-12-01.json", "SOBRAT-MIRROR.sh"}
     for name in a:
-        if name in ("SHA256SUMS-MIRROR.txt", "MANIFEST-MIRROR-PARTS-2026-12-01.json", "SOBRAT-MIRROR.sh"):
+        if name not in service and name not in sums:
+            problems.append(f"актив {name} в релизе, но не в SHA256SUMS-MIRROR.txt")
+    # 3) манифест-части: ключ «part», сверка имени/sha256/размера против SHA256SUMS и живого API
+    for p in parts:
+        name = p.get("part") or p.get("name")
+        if not name:
             continue
         if name not in sums:
-            problems.append(f"актив {name} в релизе, но не в SHA256SUMS-MIRROR.txt")
-    parts = manifest.get("parts", [])
-    if parts:
-        names_manifest = {p.get("name") for p in parts if isinstance(p, dict)}
-        names_sums = set(sums)
-        if names_manifest and names_manifest != names_sums:
-            diff = names_manifest ^ names_sums
-            problems.append(f"MANIFEST-MIRROR-PARTS != SHA256SUMS по именам: {sorted(diff)}")
+            problems.append(f"часть {name} есть в MANIFEST, но нет в SHA256SUMS")
+        elif p.get("sha256") and p["sha256"] != sums[name]:
+            problems.append(f"sha256 части {name} расходится между MANIFEST и SHA256SUMS")
+        if name in a and p.get("bytes") is not None and a[name]["size"] != p["bytes"]:
+            problems.append(f"размер части {name}: манифест {p['bytes']} != живой релиз {a[name]['size']}")
+    names_parts = {p.get("part") or p.get("name") for p in parts}
+    names_sums = set(sums)
+    if parts and names_parts != names_sums:
+        diff = sorted(str(x) for x in (names_parts ^ names_sums))
+        problems.append(f"MANIFEST-MIRROR-PARTS != SHA256SUMS по именам: {diff}")
     if problems:
         for p in problems:
             print("MIRROR_GUARD FAIL:", p)
         return 1
-    print(f"MIRROR_GUARD OK: {len(sums)} частей сверены с живым релизом {TAG}; "
+    print(f"MIRROR_GUARD OK: {len(sums)} частей сверены (имена+sha256+размеры) с живым релизом {TAG}; "
           f"активов в релизе {len(a)}; манифест: {manifest.get('repos_total')} тел, "
-          f"singulyar head {manifest.get('singulyar', {}).get('head', '?')[:12]}")
+          f"singulyar head {str(manifest.get('singulyar', {}).get('head'))[:12]}")
     return 0
 
 
@@ -89,7 +97,6 @@ def download():
                     break
                 dst.write(chunk)
                 h.update(chunk)
-        # сверка по ходу
         for line in open("SHA256SUMS-MIRROR.txt", encoding="utf-8"):
             hh, nn = line.split(None, 1)
             if nn.strip() == name:
