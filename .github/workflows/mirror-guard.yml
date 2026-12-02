@@ -1,0 +1,36 @@
+name: страж зеркала (mirror-vault#1, Э7/Волна 15)
+# Лёгкий еженедельный: комплектность активов релиза против SHA256SUMS + MANIFEST.
+# Deep (диспатч deep=true): полная сборка по СОБРАТЬ-ЗЕРКАЛО.sh — 4+ ГБ, sha256sum -c,
+# unzip, git fsck, контрольный клон singulyar.
+on:
+  schedule:
+    - cron: "37 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      deep:
+        description: "полная сборка зеркала со сверкой (4+ ГБ)"
+        default: "false"
+permissions:
+  contents: read
+jobs:
+  mirror-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # канон М-28
+      - name: лёгкая сверка (живой API)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 tools/mirror_guard.py
+      - name: полная сборка зеркала (deep)
+        if: ${{ github.event.inputs.deep == 'true' }}
+        run: |
+          set -euo pipefail
+          mkdir -p parts && cd parts
+          cp ../SHA256SUMS-MIRROR.txt ../СОБРАТЬ-ЗЕРКАЛО.sh .
+          GH_TOKEN="${{ github.token }}" python3 ../tools/mirror_guard.py --download
+          sudo apt-get update -qq && sudo apt-get install -y -qq unzip
+          bash СОБРАТЬ-ЗЕРКАЛО.sh ЗЕРКАЛО
+          echo "ЗЕРКАЛО СОБРАНО И СВЕРЕНЫ (deep)"
+          rm -rf ЗЕРКАЛО parts_tmp

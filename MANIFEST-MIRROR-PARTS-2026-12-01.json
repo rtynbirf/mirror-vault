@@ -1,0 +1,76 @@
+{
+ "generated": "2026-12-01 ~12:55 UTC",
+ "account": "rtynbirf",
+ "delivery": "частями, имена ASCII; GitHub Release-активы: repo mirror-vault, tag mirror-2026-12-01; большие файлы не переживают рециклы песочницы (потеряны слеп 1d11fc1f… и части S1-S4/R1/R2 поставки 2026-11-22) — активы Release живут на GitHub",
+ "repos_total": 88,
+ "singulyar": {
+  "commits": "2387",
+  "head": "a981d64272524f41c09e36619b5c39a9158bb817",
+  "refs": 56,
+  "bytes_raw_mb": 2627
+ },
+ "meta_snapshot": {
+  "issues": 458,
+  "pulls": 286,
+  "releases": 115
+ },
+ "parts": [
+  {
+   "part": "mirror-part-S1-singulyar.zip",
+   "bytes": 733094341,
+   "sha256": "bf8f81fa334a51ca8ebcc312fa429ec0d5c71614e412d4f181be70a840dca50e",
+   "contents": "singulyar: pack-01fc899c9164dd08e6f359c1fea59c3cc6a05809.pack + idx"
+  },
+  {
+   "part": "mirror-part-S2-singulyar.zip",
+   "bytes": 730147651,
+   "sha256": "f3a653d53042f8a21cd909e640e46d157f2c75a6d1e713920949fc5e600dc112",
+   "contents": "singulyar: pack-3d972fbc14df92b555fd8ff1f9267ecdb635b71c.pack + idx"
+  },
+  {
+   "part": "mirror-part-S3-singulyar.zip",
+   "bytes": 732678182,
+   "sha256": "44ee2abffb3f99e0e23f553bc0fe1b992def544b8fa5c747caa498887fa8b986",
+   "contents": "singulyar: pack-593c7dd68880d55686f8aebe73c8ed03ff15dba3.pack + idx"
+  },
+  {
+   "part": "mirror-part-S4-singulyar.zip",
+   "bytes": 412340522,
+   "sha256": "fd919ad479728c73fe9c794bed7e894c56b076036a9ad1d8a1479580ae0968a4",
+   "contents": "singulyar: pack-9759394f14625bce99365aa7ae4a88efd8508617.pack + idx"
+  },
+  {
+   "part": "mirror-part-S9-singulyar-skelet.zip",
+   "bytes": 57852,
+   "sha256": "d106f2478278bdccea7eb6b78a2969e7434ebe7e3e56b695b10ee54792855aa8",
+   "contents": "singulyar: скелет bare-репо (HEAD/config/packed-refs/refs)"
+  },
+  {
+   "part": "rtynbirf-mirror-part-R1.zip",
+   "bytes": 663694853,
+   "sha256": "c9a6a5a4a37bba9559ba3d5bd3d70f5db0a1b3d747f90ff93bbb6a53446fa018",
+   "items": 2
+  },
+  {
+   "part": "rtynbirf-mirror-part-R2.zip",
+   "bytes": 680520064,
+   "sha256": "22286b15a2c4a8815b679469e2a8c59cb0ffa33f7e657a4884f478dd64da1ce0",
+   "items": 46
+  },
+  {
+   "part": "rtynbirf-mirror-part-R3.zip",
+   "bytes": 116752022,
+   "sha256": "92bd2e7749e0ae4a9000cb4c1128479feb1ec5a8281baa4784047b2546325a6a",
+   "items": 2660
+  },
+  {
+   "part": "rtynbirf-mirror-part-R4-singulyar-meta.zip",
+   "bytes": 205241,
+   "sha256": "fd02fdaa762b3069a5c1b85c14c97193445b88e5bd1b40b856f0f58976793afb",
+   "items": 12
+  }
+ ],
+ "parts_total": 9,
+ "parts_bytes": 4069490728,
+ "reassembly": "скачать все активы release в одну папку, затем: bash SOBRAT-MIRROR.sh"
+}
