@@ -28,7 +28,7 @@ Release **mirror-2026-12-01** = полный срез аккаунта от 2026
 3. bash SOBRAT-MIRROR.sh [папка]        # unzip всех, fsck singulyar, контрольный клон
 
 ## Состав частей
-- mirror-part-S1..S4-singulyar — тяжёлое тело singulyar (2627 МБ, 2387 коммитов, HEAD a981d64)
+- mirror-part-S1..S4-singulyar — тяжёлое тело singulyar (2627 МБ, 23 коммитов, HEAD a981d64)
 - mirror-part-S9 — скелет singulyar (HEAD/config/refs)
 - rtynbirf-mirror-part-R1..R3 — остальные 87 тел + мета каждого
 - rtynbirf-mirror-part-R4-singulyar-meta — мета singulyar
