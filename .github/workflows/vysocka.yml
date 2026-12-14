@@ -1,0 +1,23 @@
+# ВЫСУШКА — еженедельное доказательство восстановимости. Дом сам скачивает свой
+# свежий релиз-зеркало, проверяет пломбы частей и капсулы, гонит Нётер-пробы
+# инвариантов и поднимает случайные тела из холода (клон из bundle + fsck --full
+# + HEAD против манифеста), затем пишет append-only журнал учений.
+# Мир: DR-учения (disaster recovery drills); своё: учения устраивает сам дом,
+# без внешнего оператора, каждую неделю.
+name: высушка (воскресные учения восстановления)
+on:
+  schedule:
+    - cron: "17 4 * * 0"   # воскресенье, 04:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # канон М-28
+      - name: ВЫСУШКА: скачать релиз, проверить пломбы, поднять тела
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 avtpilot/vysocka.py --n 10
