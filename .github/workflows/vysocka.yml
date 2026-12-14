@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # канон М-28
-      - name: ВЫСУШКА: скачать релиз, проверить пломбы, поднять тела
+      - name: "ВЫСУШКА: скачать релиз, проверить пломбы, поднять тела"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 avtpilot/vysocka.py --n 10
