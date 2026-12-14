@@ -2,6 +2,10 @@ name: Account Snapshot — Cloudflare R2 (morning)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.manual-run/account-snapshot'
   schedule:
     # GitHub Actions cron is UTC. 03:17 UTC = 04:17 Frankfurt in winter.
     - cron: "17 3 * * *"
