@@ -126,8 +126,7 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     profile_keep = {
         k: profile.get(k) for k in (
-            "id", "login", "name", "company", "blog", "location", "email",
-            "bio", "public_repos", "public_gists", "followers", "following",
+            "id", "login", "name", "public_repos", "public_gists", "followers", "following",
             "created_at", "updated_at", "type", "site_admin",
         )
     }
