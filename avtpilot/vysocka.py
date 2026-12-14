@@ -128,6 +128,7 @@ def main():
     for n in sorted(sums):
         with zipfile.ZipFile(parts_dir / n) as z:
             z.extractall(caps_dir)
+        (parts_dir / n).unlink()  # урок песочницы: часть освобождается сразу после распаковки
     rc, out, err = sh(["python3", "verify.py", "check"], cwd=caps_dir, timeout=1800)
     print("  " + "\n  ".join(out.splitlines()[-3:]), flush=True)
     if rc != 0:
