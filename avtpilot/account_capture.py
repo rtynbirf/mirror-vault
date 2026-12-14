@@ -66,6 +66,10 @@ def write(path: Path, value: Any):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
 
+def write_text(path: Path, value: str):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_text(value,encoding="utf-8")
+
 def record_failure(domain, repo, exc):
     LIMITATIONS.append({"domain":domain,"repository":repo,"status":"inaccessible","reason":str(exc)[:1200]})
 
