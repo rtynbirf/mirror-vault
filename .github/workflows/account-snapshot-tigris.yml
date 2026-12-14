@@ -2,6 +2,10 @@ name: Account Snapshot — Tigris (evening)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.manual-run/account-snapshot'
   schedule:
     # 15:17 UTC = 16:17 Frankfurt in winter; 12 hours after R2 run.
     - cron: "17 15 * * *"
