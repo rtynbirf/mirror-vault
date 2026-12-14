@@ -10,7 +10,7 @@ ENDPOINT = os.environ["OBJECT_ENDPOINT"]
 BUCKET = os.environ["OBJECT_BUCKET"]
 ACCESS = os.environ["OBJECT_ACCESS_KEY_ID"]
 SECRET = os.environ["OBJECT_SECRET_ACCESS_KEY"]
-PREFIX = os.environ.get("OBJECT_PREFIX", "account/rtynbirf/snapshots/latest").strip("/")
+PREFIX = os.environ.get("OBJECT_PREFIX", "account/rtynbirf/snapshots").strip("/")
 
 def digest(path):
     h = hashlib.sha256()
@@ -20,7 +20,7 @@ def digest(path):
     return h.hexdigest()
 
 def main():
-    files = sorted(p for p in ROOT.rglob("*") if p.is_file())
+    manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))\n    snapshot_id = manifest["snapshot_id"]\n    prefix = f"{PREFIX}/{snapshot_id}"\n    files = sorted(p for p in ROOT.rglob("*") if p.is_file())
     if not files:
         raise RuntimeError(f"No snapshot files found under {ROOT}")
     s3 = boto3.client("s3", endpoint_url=ENDPOINT,
@@ -32,7 +32,7 @@ def main():
         tmpdir = Path(tmp)
         for path in files:
             rel = path.relative_to(ROOT).as_posix()
-            key = f"{PREFIX}/{rel}"
+            key = f"{prefix}/{rel}"
             local_hash = digest(path)
             s3.upload_file(str(path), BUCKET, key)
             downloaded = tmpdir / rel
@@ -44,7 +44,7 @@ def main():
             receipt.append({"key": key, "size_bytes": path.stat().st_size,
                             "sha256": local_hash, "readback_sha256": remote_hash})
     result = {"provider": os.environ.get("OBJECT_PROVIDER", "unknown"),
-              "bucket": BUCKET, "prefix": PREFIX, "verified_objects": len(receipt),
+              "bucket": BUCKET, "prefix": prefix, "snapshot_id": snapshot_id, "verified_objects": len(receipt),
               "objects": receipt, "status": "READBACK_VERIFIED"}
     out = ROOT / f"storage-receipt-{os.environ.get('OBJECT_PROVIDER','unknown')}.json"
     out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
