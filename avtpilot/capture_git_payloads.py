@@ -41,7 +41,7 @@ def main():
                     item["lfs_reason"]="git-lfs executable is not installed"
                 else:
                     run(["git","lfs","fetch","--all"],env,cwd=bare)
-                    src=bare/".git"/"lfs"/"objects"
+                    src=bare/"lfs"/"objects"
                     if src.exists():
                         target=dest/"lfs"/"objects"
                         shutil.copytree(src,target,dirs_exist_ok=True)
