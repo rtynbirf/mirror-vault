@@ -81,6 +81,11 @@ def main():
         raise CaptureError(f"Token authenticated as {profile.get('login')}, expected {ACCOUNT}")
     inv=json.loads((ROOT/"repositories.json").read_text(encoding="utf-8"))
     repos=inv.get("repositories",[])
+    git_report_path=ROOT/"git-payload-report.json"
+    git_report={}
+    if git_report_path.exists():
+        git_report=json.loads(git_report_path.read_text(encoding="utf-8"))
+    git_by_id={str(x.get("repository_id")):x for x in git_report.get("repositories",[])}
     graph_entities=[{"type":"account","id":str(profile["id"]),"login":ACCOUNT}]
     graph_edges=[]
     for repo in repos:
@@ -151,16 +156,21 @@ def main():
                 LIMITATIONS.append({"domain":"release_asset_bytes","repository":full,
                   "status":"not_captured","count":asset_count,"reason":"Asset metadata captured; binary asset payloads are not yet downloaded."})
         except Exception: pass
-        # Wiki is a separate Git repository and requires byte-level clone; record availability.
-        if repo.get("has_wiki"):
-            LIMITATIONS.append({"domain":"wiki_git_payload","repository":full,"status":"not_captured",
-                                "reason":"Wiki is enabled; wiki Git history has not yet been cloned."})
-        # Git objects and LFS are intentionally explicit until verified.
-        LIMITATIONS.append({"domain":"git_bundle_and_lfs","repository":full,"status":"not_captured",
-                            "reason":"Repository metadata and refs listed; full Git object and LFS payload capture is not yet implemented in this stage."})
-        # Projects v2 is account/organization GraphQL scope and not represented by classic REST.
+        # Reconcile Git/LFS/Wiki claims with the independent payload-capture report.
+        payload=git_by_id.get(rid,{})
+        if payload.get("git_bundle")!="VERIFIED":
+            LIMITATIONS.append({"domain":"git_bundle","repository":full,"status":"not_verified",
+                                "reason":payload.get("error","No verified Git bundle receipt exists.")})
+        if payload.get("lfs")!="FETCHED":
+            LIMITATIONS.append({"domain":"git_lfs_payloads","repository":full,"status":"not_verified",
+                                "reason":payload.get("lfs_reason","LFS payload capture did not report FETCHED.")})
+        if repo.get("has_wiki") and payload.get("wiki")!="VERIFIED":
+            LIMITATIONS.append({"domain":"wiki_git_payload","repository":full,"status":"not_verified",
+                                "reason":payload.get("wiki_reason","Wiki payload not verified.")})
+        LIMITATIONS.append({"domain":"discussions","repository":full,"status":"not_captured",
+                            "reason":"GitHub Discussions and comment threads are not yet exported."})
         LIMITATIONS.append({"domain":"projects_v2","repository":full,"status":"not_captured",
-                            "reason":"Requires GraphQL project inventory and separate pagination."})
+                            "reason":"GitHub Projects v2 requires GraphQL inventory and pagination."})
 
     # Account-level gists and public profile metadata.
     try:
