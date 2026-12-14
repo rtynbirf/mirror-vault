@@ -30,7 +30,7 @@ jobs:
           GITHUB_ACCOUNT: rtynbirf
           ACCOUNT_INVENTORY_OUT: account-snapshot
         run: python avtpilot/account_inventory.py
-      - name: Upload to Cloudflare R2 and verify by independent download
+      - name: Capture account-wide collaboration data and rebuild root manifest\n        env:\n          GH_TOKEN: ${{ secrets.ACCOUNT_MIRROR_TOKEN }}\n          GITHUB_ACCOUNT: rtynbirf\n          ACCOUNT_INVENTORY_OUT: account-snapshot\n        run: python avtpilot/account_capture.py\n      - name: Upload to Cloudflare R2 and verify by independent download
         env:
           OBJECT_PROVIDER: cloudflare-r2
           OBJECT_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
