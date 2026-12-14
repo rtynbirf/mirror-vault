@@ -160,7 +160,7 @@ def main():
 
     # Account-level gists and public profile metadata.
     try:
-        gists=pages(f"/users/{urllib.parse.quote(ACCOUNT)}/gists?per_page={PER_PAGE}")
+        gists=pages(f"/gists?per_page={PER_PAGE}")
         write(ROOT/"gists.json",gists); COUNTS["gists"]=len(gists)
     except Exception as e: record_failure("gists",ACCOUNT,e)
 
