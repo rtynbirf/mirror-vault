@@ -168,8 +168,8 @@ def main():
         write(ROOT/"gists.json",gists); COUNTS["gists"]=len(gists)
     except Exception as e: record_failure("gists",ACCOUNT,e)
 
-    write(ROOT/"graph/entities.ndjson", "\n".join(json.dumps(x,sort_keys=True) for x in graph_entities)+"\n")
-    write(ROOT/"graph/edges.ndjson", "\n".join(json.dumps(x,sort_keys=True) for x in graph_edges)+"\n")
+    write_text(ROOT/"graph/entities.ndjson", "\n".join(json.dumps(x,sort_keys=True) for x in graph_entities)+"\n")
+    write_text(ROOT/"graph/edges.ndjson", "\n".join(json.dumps(x,sort_keys=True) for x in graph_edges)+"\n")
     finish=datetime.now(timezone.utc).isoformat()
     write(ROOT/"capture-summary.json",{
       "schema_version":"1.0.0","account":ACCOUNT,"started_at":start,"finished_at":finish,
