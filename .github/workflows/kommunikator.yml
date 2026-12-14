@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # канон М-28
-      - name: ZERKALO-АВТОПИЛОТ: полный цикл
+      - name: "ZERKALO-АВТОПИЛОТ: полный цикл"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 avtpilot/zerkalo.py
