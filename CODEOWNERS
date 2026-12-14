@@ -1,0 +1,3 @@
+# CODEOWNERS тела «mirror-vault» — владельцы обязательны к ревью
+*       @rtynbirf
+/.github/  @rtynbirf
