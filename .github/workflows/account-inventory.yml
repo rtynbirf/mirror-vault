@@ -1,0 +1,50 @@
+name: Account Inventory
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 2 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: account-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Capture account-wide inventory and root manifest
+        env:
+          GH_TOKEN: ${{ secrets.ACCOUNT_MIRROR_TOKEN || github.token }}
+          GITHUB_ACCOUNT: rtynbirf
+          ACCOUNT_INVENTORY_OUT: account-snapshot
+        run: |
+          python avtpilot/account_inventory.py
+      - name: Upload inventory evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: account-inventory-${{ github.run_id }}
+          path: account-snapshot/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit current inventory snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add account-snapshot/
+          if git diff --cached --quiet; then
+            echo "Inventory unchanged; no commit needed."
+          else
+            git commit -m "backup: refresh account-wide inventory snapshot"
+            git push
+          fi
