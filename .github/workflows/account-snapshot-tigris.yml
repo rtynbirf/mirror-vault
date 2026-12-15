@@ -3,7 +3,7 @@ name: Account Snapshot — Tigris (evening)
 on:
   workflow_dispatch:
   push:
-    branches: [m[main]
+    branches: [main]
     paths:
       - '.manual-run/account-snapshot'
   schedule:
