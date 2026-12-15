@@ -28,7 +28,7 @@ def main():
             with tempfile.TemporaryDirectory() as td:
                 bare=Path(td)/"repo.git"
                 run(["git","clone","--mirror",f"https://github.com/{full}.git",str(bare)],env)
-                bundle=dest/"repository.bundle"
+                bundle=(dest/"repository.bundle").resolve()  # FIX: cwd=bare при bundle create — относительный путь рвётся (run 49611076516/49615220663: 91/91 FAILED)
                 run(["git","bundle","create",str(bundle),"--all"],env,cwd=bare)
                 run(["git","bundle","verify",str(bundle)],env)
                 item["git_bundle"]="VERIFIED"
@@ -50,7 +50,7 @@ def main():
                     wiki=Path(td)/"wiki.git"
                     try:
                         run(["git","clone","--mirror",f"https://github.com/{full}.wiki.git",str(wiki)],env)
-                        wb=dest/"wiki.bundle"
+                        wb=(dest/"wiki.bundle").resolve()  # FIX: тот же cwd=bare
                         run(["git","bundle","create",str(wb),"--all"],env,cwd=wiki)
                         run(["git","bundle","verify",str(wb)],env)
                         item["wiki"]="VERIFIED"
