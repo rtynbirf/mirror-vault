@@ -1,0 +1,18 @@
+{
+  "limitations": [],
+  "not_yet_captured_domains": [
+    "git_objects_and_refs",
+    "git_lfs_payloads",
+    "wiki_contents",
+    "issues_and_comments",
+    "pull_requests_and_reviews",
+    "release_assets",
+    "discussions",
+    "projects",
+    "actions_runs_logs_artifacts",
+    "webhooks_and_readable_settings",
+    "cross_resource_relationship_graph"
+  ],
+  "schema_version": "1.0.0",
+  "status": "none"
+}
