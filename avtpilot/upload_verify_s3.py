@@ -20,7 +20,10 @@ def digest(path):
     return h.hexdigest()
 
 def main():
-    manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))\n    snapshot_id = manifest["snapshot_id"]\n    prefix = f"{PREFIX}/{snapshot_id}"\n    files = sorted(p for p in ROOT.rglob("*") if p.is_file())
+    manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
+    snapshot_id = manifest["snapshot_id"]
+    prefix = f"{PREFIX}/{snapshot_id}"
+    files = sorted(p for p in ROOT.rglob("*") if p.is_file())
     if not files:
         raise RuntimeError(f"No snapshot files found under {ROOT}")
     s3 = boto3.client("s3", endpoint_url=ENDPOINT,
