@@ -25,7 +25,7 @@ Release **mirror-2026-12-01** = полный срез аккаунта от 2026
 ## Сборка
 1. Скачайте ВСЕ активы релиза в одну папку (12 файлов).
 2. sha256sum -c SHA256SUMS-MIRROR.txt   # 9 частей OK
-3. bash SOBRAT-MIRROR.sh [папка]        # unzip всех, fsck singulyar, контрольный клон
+3. bash СОБРАТЬ-ЗЕРКАЛО.sh [папка]        # unzip всех, fsck singulyar, контрольный клон
 
 ## Состав частей
 - mirror-part-S1..S4-singulyar — тяжёлое тело singulyar (2627 МБ, 403 коммита, HEAD bb20023392)
