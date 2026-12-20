@@ -1,0 +1,16 @@
+{
+ "ts": "2026-12-20T10:18:31Z",
+ "seed": 2026122010,
+ "steps": [],
+ "tag": "mirror-2026-12-14",
+ "assets": 8,
+ "parts_downloaded": 4,
+ "parts_seal_ok": 4,
+ "capsule_seal": "PASS",
+ "noether": "PASS",
+ "drill": "PASS",
+ "drill_ok": 10,
+ "drill_fail": 0,
+ "verdict": "PASS",
+ "seconds": 69
+}
