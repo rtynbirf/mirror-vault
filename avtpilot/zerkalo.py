@@ -402,7 +402,7 @@ def main():
     }
     (capsule / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    lines = [f"{b['bundle_sha256']}  bundles/{b['bundle_file']}" for b in ok_rows] \
+    lines = [f"{b['bundle_sha256']}  bundles/{b['name']}.bundle" for b in ok_rows] \
             + [f"{e['sha256']}  {e['path']}" for e in core]
     (capsule / "SHA256SUMS-ZERKALO.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     with (capsule / "CHERTA-ZERKALO-91.txt").open("w", encoding="utf-8") as f:
