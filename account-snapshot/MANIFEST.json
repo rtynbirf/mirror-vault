@@ -1,8 +1,8 @@
 {
   "account_id": 119601232,
   "account_login": "rtynbirf",
-  "capture_finished_at": "2026-12-21T09:15:08.120913+00:00",
-  "capture_started_at": "2026-12-21T09:14:34.388025+00:00",
+  "capture_finished_at": "2026-12-22T09:14:17.854529+00:00",
+  "capture_started_at": "2026-12-22T09:13:45.652199+00:00",
   "capture_tool": "mirror-vault/account_inventory.py",
   "capture_tool_version": "0.1.0",
   "inventory": {
@@ -16,13 +16,13 @@
   "objects": [
     {
       "path": "account.json",
-      "sha256": "07ebd6d0903b187a1d706d48deb0a282c8bf81cebca990f0e623198b8f85f68b",
+      "sha256": "5dcc6b40015ee76b05d60a99fc01ae201457e658ea8d3d3943739c70380698d3",
       "size_bytes": 483
     },
     {
       "path": "repositories.json",
-      "sha256": "21f857549ae4365161520d75cdcce8aecf024073d5f0a7a47d87fd5b6732a77a",
-      "size_bytes": 158516
+      "sha256": "1affd04c7f5f5ef9ed48de89948f97d18e0c7080ab8807e71df0f54a1b310e36",
+      "size_bytes": 158517
     },
     {
       "path": "limitations.json",
@@ -30,7 +30,7 @@
       "size_bytes": 413
     }
   ],
-  "snapshot_id": "rtynbirf-20261221T091508120913+0000",
+  "snapshot_id": "rtynbirf-20261222T091417854529+0000",
   "source_api": "https://api.github.com",
   "status": "PARTIAL",
   "status_reason": "This operation captures account/repository inventory only; it is not a full account backup."
