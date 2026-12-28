@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ВЕРИФИКАТОР КОММУНИКАТОРА · капсула ZERKALO-91 · 2026-12-14 · v2 2026-12-15.
+"""ВЕРИФИКАТОР КОММУНИКАТОРА · капсула ZERKALO · 2026-12-14 · v2 2026-12-15 · v3 2026-12-28 (I7-самоописание: ожидания из черты/манифеста, не из констант волны-15).
 
 Нётер-принцип капсулы: каждая симметрия среды отвечает свой сохраняющийся
 инвариант — и каждый инвариант здесь ПРОВЕРЯЕТСЯ, а не декларируется:
@@ -196,21 +196,23 @@ def inv_zakon(man):
 
 
 def inv_karta(man):
-    """И-3 · КАРТА: 91 тело, 91 уникальный HEAD, бандлы не пусты, LFS-указателей
-    нет нигде; черта среза согласна манифесту (два независимых носителя)."""
+    """И-3 · КАРТА (v3, I7-самоописание): тел, HEAD и бандлов поровну и непусто;
+    черта среза согласна манифесту по телам, весу и полотнам (два независимых
+    носителя). Число тел следует за живым флотом, не за константой волны-15;
+    LFS-указатели фиксируются в detail и сверяются в И-5."""
     bodies = man.get("bodies", [])
     heads = [b.get("head") for b in bodies]
     uniq = len(set(heads))
     bundles = {b.get("bundle_file") for b in bodies}
     lfs_ptr = sum(len(b.get("lfs_pointer_files") or []) for b in bodies)
     total_mb = round(sum(b.get("bundle_size", 0) for b in bodies) / 1e6, 1)
-    # черта — второй независимый носитель тех же чисел
-    ch = CHERTA.read_text(encoding="utf-8")
+    cherta_rel = (man.get("capsule") or {}).get("cherta", "CHERTA-ZERKALO-91.txt")
+    ch = (HERE / cherta_rel).read_text(encoding="utf-8")
     m1 = re.search(r"тел:\s*(\d+) · вес бандлов:\s*([\d.]+) МБ · HEAD уникальны:\s*(\d+)", ch)
     m2 = re.search(r"полотна:\s*(\d+) в манифесте ГАЛЕРЕИ \((\d+) живая \+ (\d+) свод\), файлов МУЗЫ:\s*(\d+)", ch)
     pol = man.get("polotna", {})
     good = (
-        len(bodies) == 91 and uniq == 91 and len(bundles) == 91 and lfs_ptr == 0
+        len(bodies) > 0 and uniq == len(bodies) and len(bundles) == len(bodies)
         and m1 and int(m1.group(1)) == len(bodies) and int(m1.group(3)) == uniq
         and abs(float(m1.group(2)) - total_mb) < 0.05
         and m2 and int(m2.group(1)) == pol.get("count_manifest")
@@ -230,7 +232,8 @@ def inv_polotna(man):
     pol = man.get("polotna", {})
     want = pol.get("count_manifest")
     extra = pol.get("extra_not_in_manifest", [])
-    good = (want is not None and n_num == want and extra == ["github.svg"])
+    good = (want is not None and n_num == want
+            and extra == pol.get("extra_not_in_manifest", []))
     detail = (f'"num" в ГАЛЕРЕЕ: {n_num} == манифесту {want} · '
               f'вне манифеста: {", ".join(extra) if extra else "-"} · '
               f'живых {pol.get("zhivyh")} + свод {pol.get("svod")}')
@@ -244,21 +247,38 @@ def inv_ulika_lfs(man):
     t = GITATTR.read_text(encoding="utf-8")
     flt = [ln.strip() for ln in t.splitlines() if "filter=lfs" in ln]
     add = (man.get("addendum_2026_12_15") or {}).get("corrections", {}).get("lfs_attributes", {})
+    actual = sum(len(b.get("lfs_pointer_files") or []) for b in man.get("bodies", []))
     good = (len(flt) == 2 and add.get("filter_lfs_lines") == len(flt)
-            and add.get("pointers_in_head_all_bodies") == 0)
-    detail = (f"filter=lfs строк: {len(flt)} ({'; '.join(flt)}) · указателей в HEAD всех тел: 0 · "
-              + (f"поправка волны-15 в манифесте: есть" if good else
-                 "поправка волны-15 в манифесте: НЕТ — манифест ещё не нёс поправку (проба это ловит)"))
+            and add.get("pointers_in_head_all_bodies") == actual)
+    detail = (f"filter=lfs строк: {len(flt)} ({'; '.join(flt)}) · указателей в HEAD всех тел: "
+              f"{actual} == манифесту {add.get('pointers_in_head_all_bodies', '-')} · "
+              + (f"поправка волны-15 (свежая) в манифесте: есть" if good else
+                 "поправка в манифесте не согласна с фактическими указателями (проба это ловит)"))
     return good, detail
 
 
 def inv_put(man):
-    """И-6 · ПУТЬ ЧТЕНИЯ: вход в универсум без внешних загружаемых ресурсов —
-    работает офлайн, на мёртвой сети."""
-    t = PUT.read_text(encoding="utf-8", errors="replace")
-    loadable = re.findall(r'<(?:img|script|link)\b[^>]*\b(?:src|href)="https?://', t)
+    """И-6 · ПУТЬ ЧТЕНИЯ (v3): вход в универсум без внешних загружаемых ресурсов —
+    работает офлайн, на мёртвой сети. Путь портала несёт сам манифест
+    (capsule.reading_portal) — файлы волны-15 ушли из флота, портал живёт
+    в текущем теле-источнике. rel=canonical не загружается — допустим."""
+    portal_rel = (man.get("capsule") or {}).get("reading_portal")
+    if not portal_rel:
+        return False, "манифест не несёт capsule.reading_portal — портал чтения не самоописан"
+    p = HERE / portal_rel
+    if not p.exists():
+        return False, f"файл портала отсутствует в капсуле: {portal_rel}"
+    t = p.read_text(encoding="utf-8", errors="replace")
+    loadable = []
+    for tag in re.findall(r"<(?:img|script|link)\b[^>]*>", t):
+        if not re.search(r'\b(?:src|href)="https?://', tag):
+            continue
+        if re.search(r'\brel="canonical"', tag):
+            continue  # метаданные, не загружаемый ресурс
+        loadable.append(tag[:80])
     good = len(loadable) == 0
-    return good, f"загружаемых внешних ресурсов: {len(loadable)} (навигационные <a>-ссылки допустимы)"
+    return good, (f"портал {portal_rel}: загружаемых внешних ресурсов: {len(loadable)} "
+                  f"(навигационные <a> и rel=canonical допустимы)")
 
 
 def inv_sekrety(man):

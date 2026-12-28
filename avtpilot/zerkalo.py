@@ -57,7 +57,9 @@ CORE_MAP = [
      "ГАЛЕРЕЯ МУЗ: полотна + встроенный манифест"),
     ("singulyar", "МУЗЫ/index.svg", "MUZY-index.svg", "полотно №1: роза ветров"),
     ("voice-atlas-llm", ".gitattributes", "voice-atlas-llm-.gitattributes",
-     "улика LFS: фильтры тела (2 строки filter=lfs), указателей в HEAD нет"),
+     "улика LFS: фильтры тела (2 строки filter=lfs); указатели в HEAD считает сборщик"),
+    ("singulyar", "index.html", "PUT-CHTENIYA-singulyar-index.html",
+     "вход в универсум: портал чтения среза (офлайн-проба внешних ресурсов, И-6)"),
 ]
 
 
@@ -145,7 +147,9 @@ def extract_core(repo, mirror_dir, core_dir, core_index, state):
         if repo == "singulyar" and obj == "МУЗЫ/index.svg":
             rc2, ls, _ = sh(["git", "-C", str(mirror_dir), "ls-tree", "--name-only",
                              "HEAD", "--", "МУЗЫ/"], timeout=60)
-            state["muzy_files"] = len([l for l in ls.splitlines() if l.strip()])
+            mfl = [l.strip() for l in ls.splitlines() if l.strip()]
+            state["muzy_files"] = len(mfl)
+            state["muzy_files_list"] = mfl
 
 
 def polotna(state):
@@ -158,11 +162,21 @@ def polotna(state):
     except Exception:
         pass
     count = len(man) if man else len(re.findall(r'"num"', text))
+    # лишние файлы МУЗЫ/, не упомянутые манифестом ГАЛЕРЕИ (честный факт)
+    files = [f.split("/")[-1] for f in (state.get("muzy_files_list") or [])]
+    referenced = set()
+    for e in (man or []):
+        if isinstance(e, dict):
+            for k in ("img", "src", "file", "path"):
+                if isinstance(e.get(k), str):
+                    referenced.add(e[k].split("/")[-1])
+    extra = sorted(set(files) - referenced) if files else []
     return {
         "count_manifest": count,
         "zhivyh": sum(1 for e in man if isinstance(e, dict) and e.get("s") == "живая") or None,
         "svod": sum(1 for e in man if isinstance(e, dict) and e.get("s") == "свод") or None,
         "files_muzy_svg": state.get("muzy_files"),
+        "extra_not_in_manifest": extra,
         "counter": "встроенный манифест ГАЛЕРЕИ МУЗ (singulyar) + git ls-tree HEAD -- МУЗЫ/",
     }
 
@@ -362,6 +376,13 @@ def main():
               flush=True)
 
     print("== 3/8 капсула: манифест, пломба, инструменты, реестр ==", flush=True)
+    N = len(ok_rows)
+    # имя капсулы следует за живым флотом (I7: не константа волны-15)
+    new_capsule = work / f"ZERKALO-{N}-{NOW.strftime('%Y-%m-%d')}"
+    if new_capsule != capsule:
+        capsule = capsule.rename(new_capsule)
+    capsule_name = f"KOMMUNIKATOR-ZERKALO-{N}"
+    cherta_name = f"CHERTA-ZERKALO-{N}.txt"
     (capsule / "bundles").mkdir(exist_ok=True)
     for b in ok_rows:
         dst = capsule / "bundles" / f"{b['name']}.bundle"
@@ -374,16 +395,19 @@ def main():
     (capsule / "verify.py").write_text(
         (HERE / "verify.py").read_text(encoding="utf-8"), encoding="utf-8")
     (capsule / "SOBRAT-ZERKALO.sh").write_text(
-        (HERE / "SOBRAT-ZERKALO.sh").read_text(encoding="utf-8"), encoding="utf-8")
+        (HERE / "SOBRAT-ZERKALO.sh").read_text(encoding="utf-8").replace(
+            "ZERKALO-91", f"ZERKALO-{N}"), encoding="utf-8")
     (capsule / "NOETHER-REGISTER.md").write_text(
         (HERE / "NOETHER-REGISTER.md").read_text(encoding="utf-8"), encoding="utf-8")
     manifest = {
         "capsule": {
-            "name": "KOMMUNIKATOR-ZERKALO-91",
+            "name": capsule_name,
             "built_utc": stamp(),
             "builder": "avtpilot/zerkalo.py (дом-родной автопилот, mirror-vault)",
             "account": f"{OWNER} (Полимат-Универсум)",
             "law": "НИ ОДНОГО ВЫДУМАННОГО ЧИСЛА · изменения аддитивны (I7) · секреты только в env (I6)",
+            "cherta": cherta_name,
+            "reading_portal": "core/PUT-CHTENIYA-singulyar-index.html",
         },
         "noether": {
             "смерть сервера": "SHA-256 каждого файла капсулы (verify.py check)",
@@ -399,18 +423,29 @@ def main():
         "core": core,
         "polotna": pol,
         "honest_fails": fails,
+        "addendum_2026_12_15": {
+            "date": "2026-12-15",
+            "what": "поправка волны-15: улika LFS и её свежая сверка (числа фактические, сборщик)",
+            "corrections": {"lfs_attributes": {
+                "filter_lfs_lines": sum(
+                    1 for ln in (core_dir / "voice-atlas-llm-.gitattributes").read_text(encoding="utf-8", errors="replace").splitlines()
+                    if "filter=lfs" in ln),
+                "pointers_in_head_all_bodies": sum(len(b.get("lfs_pointer_files") or []) for b in ok_rows),
+            }},
+        },
     }
     (capsule / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     lines = [f"{b['bundle_sha256']}  bundles/{b['name']}.bundle" for b in ok_rows] \
             + [f"{e['sha256']}  {e['path']}" for e in core]
     (capsule / "SHA256SUMS-ZERKALO.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    with (capsule / "CHERTA-ZERKALO-91.txt").open("w", encoding="utf-8") as f:
-        f.write(f"ЧЕРТА СРЕЗА ZERKALO-91 · {stamp()} · дом-родной автопилот\n")
+    with (capsule / cherta_name).open("w", encoding="utf-8") as f:
+        f.write(f"ЧЕРТА СРЕЗА ZERKALO-{N} · {stamp()} · дом-родной автопилот\n")
         f.write(f"тел: {len(ok_rows)} · вес бандлов: {total_b/1e6:.1f} МБ · "
                 f"HEAD уникальны: {len({b['head'] for b in ok_rows})}\n")
-        f.write(f"полотна: {pol['count_manifest']} в манифесте ГАЛЕРЕИ, файлов МУЗЫ: "
-                f"{pol['files_muzy_svg']}\n")
+        f.write(f"полотна: {pol['count_manifest']} в манифесте ГАЛЕРЕИ "
+                f"({pol.get('zhivyh') or 0} живая + {pol.get('svod') or 0} свод), "
+                f"файлов МУЗЫ: {pol['files_muzy_svg']}\n")
         for b in sorted(ok_rows, key=lambda x: -x["bundle_size"]):
             f.write(f"{b['name']:40} {b['head'][:10]} {b['branches']:3}/{b['tags']:<3} "
                     f"{b['bundle_size']:10}\n")
@@ -428,7 +463,7 @@ def main():
     print("== 6/8 части + пломбы ==", flush=True)
     parts, n_files, sums = make_parts(capsule, parts_dir)
     sums_sha = hashlib.sha256(sums.encode()).hexdigest()
-    notes = f"""# {TAG} · ZERKALO-91 · дом-родной срез аккаунта
+    notes = f"""# {TAG} · {capsule_name} · дом-родной срез аккаунта
 
 Капсула-коммуникатор собрана **самим домом** (avtpilot/zerkalo.py, GitHub Actions),
 без внешнего оператора — продолжение волны «ДОМ НА АВТОПИЛОТЕ» (2026-12-15).
@@ -445,7 +480,7 @@ def main():
 ## Сборка
 1. скачайте все части + `SHA256SUMS-MIRROR.txt` в одну папку
 2. `sha256sum -c SHA256SUMS-MIRROR.txt`
-3. `bash SOBRAT-MIRROR.sh ZERKALO-91` (распакует и проверит; полная высушка — `verify.py drill`)
+3. `bash SOBRAT-ZERKALO.sh ZERKALO-{N}` (распакует и проверит; полная высушка — `verify.py drill`)
 
 ## Черта
 тел {len(ok_rows)} · вес бандлов {total_b/1e6:.1f} МБ · ветки/теги: \
