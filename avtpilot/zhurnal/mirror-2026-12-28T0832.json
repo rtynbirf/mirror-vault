@@ -1,0 +1,20 @@
+{
+ "ts": "2026-12-28T08:36:12Z",
+ "tag": "mirror-2026-12-28",
+ "url": "https://github.com/rtynbirf/mirror-vault/releases/tag/mirror-2026-12-28",
+ "bodies": 93,
+ "fails": [],
+ "bundles_mb": 2279.6,
+ "branches": 970,
+ "tags": 454,
+ "polotna": 64,
+ "muzy_files": 65,
+ "lfs_pointers": 2,
+ "zhivost_ok": 93,
+ "zhivost_mismatch": 0,
+ "core_files": 8,
+ "capsule_files": 108,
+ "parts": 5,
+ "sha256_sums_mirror": "6f5620aaa72ece638dfd8cc683eb927c62cd4658228863c91aa8325076392e1a",
+ "seconds": 218
+}
