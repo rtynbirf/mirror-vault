@@ -381,6 +381,7 @@ def main():
     new_capsule = work / f"ZERKALO-{N}-{NOW.strftime('%Y-%m-%d')}"
     if new_capsule != capsule:
         capsule = capsule.rename(new_capsule)
+        core_dir = capsule / "core"   # путь переезда: старая ссылка умерла вместе с dir
     capsule_name = f"KOMMUNIKATOR-ZERKALO-{N}"
     cherta_name = f"CHERTA-ZERKALO-{N}.txt"
     (capsule / "bundles").mkdir(exist_ok=True)
@@ -427,9 +428,12 @@ def main():
             "date": "2026-12-15",
             "what": "поправка волны-15: улika LFS и её свежая сверка (числа фактические, сборщик)",
             "corrections": {"lfs_attributes": {
-                "filter_lfs_lines": sum(
-                    1 for ln in (core_dir / "voice-atlas-llm-.gitattributes").read_text(encoding="utf-8", errors="replace").splitlines()
-                    if "filter=lfs" in ln),
+                "filter_lfs_lines": (
+                    sum(1 for ln in (core_dir / "voice-atlas-llm-.gitattributes")
+                        .read_text(encoding="utf-8", errors="replace").splitlines()
+                        if "filter=lfs" in ln)
+                    if (core_dir / "voice-atlas-llm-.gitattributes").exists()
+                    else None),
                 "pointers_in_head_all_bodies": sum(len(b.get("lfs_pointer_files") or []) for b in ok_rows),
             }},
         },
