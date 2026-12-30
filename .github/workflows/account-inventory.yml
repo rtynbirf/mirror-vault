@@ -50,3 +50,4 @@ jobs:
             git commit -m "backup: refresh account-wide inventory snapshot"
             git push
           fi
+# re-registration touch 2026-12-31: phantom push-прогоны при триггере schedule+dispatch-only — критерий-такт Z.ai
