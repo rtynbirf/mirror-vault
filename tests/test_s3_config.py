@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
+import sys
 import unittest
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from avtpilot.s3_config import load_s3_config
 
 
