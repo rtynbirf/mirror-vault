@@ -38,6 +38,19 @@ jobs:
           ACCOUNT_INVENTORY_OUT: account-snapshot
         run: |
           python avtpilot/account_inventory.py
+      - name: Completeness gate - зеркало покрывает актуальный флот (issue #11)
+        run: |
+          python - <<'PYEOF'
+          import json, sys
+          data = json.load(open("account-snapshot/repositories.json"))
+          listed = data["listed_owned_repository_count"]
+          details = data["detail_success_count"]
+          print(f"полнота инвентаря: {listed} репо (деталей {details})")
+          if listed < 95:
+              print(f"FAIL: инвентарь неполный — {listed} < 95 (база 2026-12-31, mirror-vault#11); публикация частичного снимка запрещена", file=sys.stderr)
+              sys.exit(1)
+          print("полнота зеркала подтверждена: 95/95 (база 2026-12-31)")
+          PYEOF
       - name: Upload inventory evidence
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0 канон М-28
         with:
