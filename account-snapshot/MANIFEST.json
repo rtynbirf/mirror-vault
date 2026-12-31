@@ -1,28 +1,28 @@
 {
   "account_id": 119601232,
   "account_login": "rtynbirf",
-  "capture_finished_at": "2026-12-27T09:02:08.182769+00:00",
-  "capture_started_at": "2026-12-27T09:01:43.196867+00:00",
+  "capture_finished_at": "2026-12-31T14:05:49.111233+00:00",
+  "capture_started_at": "2026-12-31T14:05:21.148488+00:00",
   "capture_tool": "mirror-vault/account_inventory.py",
   "capture_tool_version": "0.1.0",
   "inventory": {
-    "owned_repositories_listed": 92,
+    "owned_repositories_listed": 95,
     "pagination_pages": 1,
     "repository_detail_failures": 0,
-    "repository_details_captured": 92
+    "repository_details_captured": 95
   },
   "limitations_file": "limitations.json",
   "manifest_schema": "rtynbirf.account-mirror.manifest/1.0.0",
   "objects": [
     {
       "path": "account.json",
-      "sha256": "c7964c6eb6273bec45575d396834c1e08d3a7c1208d9f1c48b9d69180ce98ff4",
+      "sha256": "9939664499db80ed22238dd2df256cc21b1d518400e15c0c7319de63613f8998",
       "size_bytes": 483
     },
     {
       "path": "repositories.json",
-      "sha256": "b0d28740601565870a4d8172f3b23c84657eea6f85bf42ba48b6257a47d588ae",
-      "size_bytes": 158520
+      "sha256": "8936527e2169840b6831093ac5b2ed368afaec8e72bb05c795922b0389d8e3e6",
+      "size_bytes": 163171
     },
     {
       "path": "limitations.json",
@@ -30,7 +30,7 @@
       "size_bytes": 413
     }
   ],
-  "snapshot_id": "rtynbirf-20261227T090208182769+0000",
+  "snapshot_id": "rtynbirf-20261231T140549111233+0000",
   "source_api": "https://api.github.com",
   "status": "PARTIAL",
   "status_reason": "This operation captures account/repository inventory only; it is not a full account backup."
