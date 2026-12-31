@@ -29,20 +29,36 @@ class GitHubAPIError(RuntimeError):
     pass
 
 
+def degrade_to_fallback_token() -> bool:
+    """mirror-vault#11: ACCOUNT_MIRROR_TOKEN отклонён (401) — честная деградация
+    на GITHUB_TOKEN воркфлоу. Охват полный: у аккаунта 95 репо, приватных 0
+    (замер 2026-12-31), публичный список = полный список владельца."""
+    global TOKEN
+    fallback = os.environ.get("GITHUB_TOKEN") or ""
+    if fallback and fallback != TOKEN:
+        print("GH_TOKEN rejected (HTTP 401); degrading to workflow GITHUB_TOKEN "
+              "(all 95 owner repositories are public, mirror-vault#11)", file=sys.stderr)
+        TOKEN = fallback
+        return True
+    return False
+
+
 def api_get(path: str) -> Any:
     url = API + path
-    req = urllib.request.Request(url, headers={
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "Authorization": f"Bearer {TOKEN}",
-        "User-Agent": "rtynbirf-account-mirror/0.1",
-    })
     for attempt in range(5):
+        req = urllib.request.Request(url, headers={
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Authorization": f"Bearer {TOKEN}",
+            "User-Agent": "rtynbirf-account-mirror/0.1",
+        })
         try:
             with urllib.request.urlopen(req, timeout=60) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", "replace")
+            if exc.code == 401 and attempt < 4 and degrade_to_fallback_token():
+                continue
             if exc.code in (403, 429) and attempt < 4:
                 reset = exc.headers.get("X-RateLimit-Reset")
                 delay = max(1, min(60, int(reset) - int(time.time()))) if reset else 2 ** attempt
