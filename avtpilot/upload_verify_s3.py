@@ -4,12 +4,14 @@ import hashlib, json, os, sys, tempfile
 from pathlib import Path
 import boto3
 from botocore.config import Config
+from s3_config import load_s3_config
 
 ROOT = Path(os.environ.get("ACCOUNT_INVENTORY_OUT", "account-snapshot"))
-ENDPOINT = os.environ["OBJECT_ENDPOINT"]
-BUCKET = os.environ["OBJECT_BUCKET"]
-ACCESS = os.environ["OBJECT_ACCESS_KEY_ID"]
-SECRET = os.environ["OBJECT_SECRET_ACCESS_KEY"]
+S3_CONFIG = load_s3_config(os.environ)
+ENDPOINT = S3_CONFIG["endpoint"]
+BUCKET = S3_CONFIG["bucket"]
+ACCESS = S3_CONFIG["access_key_id"]
+SECRET = S3_CONFIG["secret_access_key"]
 PREFIX = os.environ.get("OBJECT_PREFIX", "account/rtynbirf/snapshots").strip("/")
 
 def digest(path):
