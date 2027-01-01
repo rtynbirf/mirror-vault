@@ -149,3 +149,28 @@ Capture an inventory watermark at start and end. If the account changes during c
 - Any missing or unverified component forces PARTIAL / FAIL; no green status by omission.
 
 This document is a specification. It does not claim that the listed capture, replication or restore mechanisms are already implemented.
+
+## 11. Required repository secrets (owner-only values)
+
+The snapshot workflows fail closed while these repository secrets are absent
+(§10: no green status by omission). Both snapshot workflows have been red since
+their creation on 2026-12-14 because the provider secrets were never configured.
+Configure once at **rtynbirf/mirror-vault → Settings → Secrets and variables →
+Actions → New repository secret**; the values are known only to the account owner.
+
+| Workflow | Secret | Format / source |
+|---|---|---|
+| Account Snapshot — Cloudflare R2 (morning) | `R2_ENDPOINT` | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` — Cloudflare dashboard → R2 shows the ACCOUNT_ID |
+| | `R2_BUCKET` | existing R2 bucket name |
+| | `R2_ACCESS_KEY_ID` | R2 → Manage API Tokens → S3 API token (Object Read & Write, scoped to this bucket only) |
+| | `R2_SECRET_ACCESS_KEY` | the token's secret part |
+| Account Snapshot — Tigris (evening) | `TIGRIS_ENDPOINT` | `https://t3-storage.dev` — Tigris S3-compatible endpoint |
+| | `TIGRIS_BUCKET` | existing Tigris bucket name |
+| | `TIGRIS_ACCESS_KEY_ID` | Tigris Console access key (scoped to this bucket only) |
+| | `TIGRIS_SECRET_ACCESS_KEY` | the key's secret part |
+
+Notes:
+- `ACCOUNT_MIRROR_TOKEN` (GitHub PAT used by the capture steps) is already configured and working; only the eight provider secrets above are missing.
+- Both workflows pass `OBJECT_REGION: auto` (R2 semantics). If Tigris rejects the `auto` region, adjust the Tigris workflow region in a separate change after the endpoint answers.
+- Preflight steps (added 2027-01-01) name the missing secrets explicitly before any capture work begins and never print secret values.
+- After configuring the secrets, re-run both snapshot workflows (`workflow_dispatch`) and require the `Upload ... and verify by independent download` step to reach `READBACK_VERIFIED` before calling the external mirrors healthy.

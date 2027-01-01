@@ -22,6 +22,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      - name: Preflight — секреты R2 на месте? (fail-fast, честный красный)
+        # mirror-vault#12: снапшеты красные с рождения воркфлоу (2026-12-14) —
+        # секреты R2_* репозитория не настроены; значения знает только владелец.
+        # Проверяем ДО съёмки: без них 25-минутный захват бесполезен. Красный
+        # остаётся красным (спека §10: no green by omission) — шаг лишь
+        # называет причину вслух и не печатает значений.
+        env:
+          OBJECT_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          OBJECT_BUCKET: ${{ secrets.R2_BUCKET }}
+          OBJECT_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          OBJECT_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          missing=""
+          if [ -z "$OBJECT_ENDPOINT" ]; then missing="$missing R2_ENDPOINT"; fi
+          if [ -z "$OBJECT_BUCKET" ]; then missing="$missing R2_BUCKET"; fi
+          if [ -z "$OBJECT_ACCESS_KEY_ID" ]; then missing="$missing R2_ACCESS_KEY_ID"; fi
+          if [ -z "$OBJECT_SECRET_ACCESS_KEY" ]; then missing="$missing R2_SECRET_ACCESS_KEY"; fi
+          if [ -n "$missing" ]; then
+            echo "::error::Не настроены секреты репозитория:$missing — заливка на R2 невозможна."
+            echo "Куда: rtynbirf/mirror-vault → Settings → Secrets and variables → Actions → New repository secret."
+            echo "R2_ENDPOINT: https://<ACCOUNT_ID>.r2.cloudflarestorage.com (Cloudflare dashboard → R2)."
+            echo "R2_BUCKET: имя существующего бакета."
+            echo "R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY: S3 API token (Object Read & Write, scope только этот бакет)."
+            echo "Формат и источник каждого секрета: docs/ACCOUNT-WIDE-MIRROR-SPEC.md §11."
+            exit 1
+          fi
+          echo "R2 storage-секреты на месте — продолжаю съёмку и заливку."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 канон М-28
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0 канон М-28
         with:

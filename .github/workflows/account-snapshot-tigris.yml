@@ -22,6 +22,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      - name: Preflight — секреты Tigris на месте? (fail-fast, честный красный)
+        # Зеркальная причина R2 (mirror-vault#12): TIGRIS_* секреты репозитория
+        # не настроены с рождения воркфлоу (2026-12-14); значения знает только
+        # владелец. Проверяем ДО съёмки; красный остаётся красным
+        # (спека §10: no green by omission) — шаг лишь называет причину вслух
+        # и не печатает значений.
+        env:
+          OBJECT_ENDPOINT: ${{ secrets.TIGRIS_ENDPOINT }}
+          OBJECT_BUCKET: ${{ secrets.TIGRIS_BUCKET }}
+          OBJECT_ACCESS_KEY_ID: ${{ secrets.TIGRIS_ACCESS_KEY_ID }}
+          OBJECT_SECRET_ACCESS_KEY: ${{ secrets.TIGRIS_SECRET_ACCESS_KEY }}
+        run: |
+          missing=""
+          if [ -z "$OBJECT_ENDPOINT" ]; then missing="$missing TIGRIS_ENDPOINT"; fi
+          if [ -z "$OBJECT_BUCKET" ]; then missing="$missing TIGRIS_BUCKET"; fi
+          if [ -z "$OBJECT_ACCESS_KEY_ID" ]; then missing="$missing TIGRIS_ACCESS_KEY_ID"; fi
+          if [ -z "$OBJECT_SECRET_ACCESS_KEY" ]; then missing="$missing TIGRIS_SECRET_ACCESS_KEY"; fi
+          if [ -n "$missing" ]; then
+            echo "::error::Не настроены секреты репозитория:$missing — заливка на Tigris невозможна."
+            echo "Куда: rtynbirf/mirror-vault → Settings → Secrets and variables → Actions → New repository secret."
+            echo "TIGRIS_ENDPOINT: https://t3-storage.dev (S3-совместимый endpoint Tigris; регион задаёт workflow: OBJECT_REGION=auto)."
+            echo "TIGRIS_BUCKET: имя существующего бакета."
+            echo "TIGRIS_ACCESS_KEY_ID / TIGRIS_SECRET_ACCESS_KEY: ключи Tigris Console (scope только этот бакет)."
+            echo "Формат и источник каждого секрета: docs/ACCOUNT-WIDE-MIRROR-SPEC.md §11."
+            exit 1
+          fi
+          echo "Tigris storage-секреты на месте — продолжаю съёмку и заливку."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 канон М-28
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0 канон М-28
         with:
